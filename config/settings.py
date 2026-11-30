@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-dev-key-change-in-production')
 
-DEBUG = False
+DEBUG = os.environ.get('DEBUG', 'False').lower() in ('true', '1', 'yes')
 ALLOWED_HOSTS = ['*']
 
 # Application definition
@@ -120,8 +120,12 @@ else:
     import re
     CONNECTION_STRING = os.environ.get('AZURE_POSTGRESQL_CONNECTIONSTRING', '')
 
-    # ✅ safer parsing (handles special chars)
-    conn_str_params = dict(re.findall(r'(\w+)=([^\s]+)', CONNECTION_STRING))
+    # ✅ safer parsing: handles passwords with special chars (=, +, /, etc.)
+    conn_str_params = {}
+    for part in CONNECTION_STRING.split():
+        if '=' in part:
+            key, value = part.split('=', 1)
+            conn_str_params[key] = value
 
     DATABASES = {
         'default': {
@@ -171,7 +175,7 @@ if not DEBUG:
             "BACKEND": "django.core.files.storage.FileSystemStorage",
         },
         "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
         },
         "media": {
             "BACKEND": "storages.backends.azure_storage.AzureStorage",
@@ -242,13 +246,15 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     'x-user-id',
     'x-admin-pin',
 ]
-CORS_ALLOWED_ORIGINS = ['http://localhost:5173','https://nice-bay-0ae59f000.5.azurestaticapps.net','https://msmepaytrackfrontend-eza8erfadvgdbha0.centralindia-01.azurewebsites.net', 'https://gray-sea-0ec486900.7.azurestaticapps.net', 'https://retailtrack.jmstech.co', 'https://api.retailtrack.jmstech.co']
-CORS_ALLOWED_ORIGINS = ['http://localhost:5173','https://onesuit.jmstech.co','https://nice-bay-0ae59f000.5.azurestaticapps.net','https://msmepaytrackfrontend-eza8erfadvgdbha0.centralindia-01.azurewebsites.net', 'https://gray-sea-0ec486900.7.azurestaticapps.net', 'https://retailtrack.jmstech.co', 'https://api.retailtrack.jmstech.co']
-CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = ['http://localhost:5173','https://onesuit.jmstech.co','https://nice-bay-0ae59f000.5.azurestaticapps.net','https://msmepaytrackfrontend-eza8erfadvgdbha0.centralindia-01.azurewebsites.net', 'https://gray-sea-0ec486900.7.azurestaticapps.net', 'https://retailtrack.jmstech.co', 'https://api.retailtrack.jmstech.co']
-CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = ['http://localhost:5173','https://onesuit.jmstech.co','https://nice-bay-0ae59f000.5.azurestaticapps.net','https://msmepaytrackfrontend-eza8erfadvgdbha0.centralindia-01.azurewebsites.net', 'https://gray-sea-0ec486900.7.azurestaticapps.net', 'https://retailtrack.jmstech.co', 'https://api.retailtrack.jmstech.co']
-CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:5173',
+    'https://onesuit.jmstech.co',
+    'https://nice-bay-0ae59f000.5.azurestaticapps.net',
+    'https://msmepaytrackfrontend-eza8erfadvgdbha0.centralindia-01.azurewebsites.net',
+    'https://gray-sea-0ec486900.7.azurestaticapps.net',
+    'https://retailtrack.jmstech.co',
+    'https://api.retailtrack.jmstech.co',
+]
 CORS_ALLOW_HEADERS = [
     *default_headers,
     'x-admin-pin',
